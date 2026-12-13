@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml;
 using FocusHaze.Core;
 using FocusHaze.Localization;
 using FocusHaze.Native;
+using Windows.Services.Store;
+using WinRT.Interop;
 
 namespace FocusHaze;
 
@@ -27,6 +29,11 @@ public partial class App : Application
     internal AppSettings Settings { get; private set; } = new();
 
     internal bool HotkeyAvailable => _tray?.HotkeyRegistered ?? false;
+
+    internal string HotkeyText => Hotkey.Text(Settings.HotkeyModifiers, Settings.HotkeyKey);
+
+    /// <summary>True for the first run of a new install, until its first settings window closes.</summary>
+    internal bool ShowWelcome { get; private set; }
 
     /// <summary>Raised after settings change from any source (UI, tray menu, hotkey).</summary>
     internal event Action? SettingsChanged;
@@ -66,19 +73,30 @@ public partial class App : Application
         }
 
         _dispatcher = DispatcherQueue.GetForCurrentThread();
+        bool update = AppSettings.Exists;
         Settings = AppSettings.Load();
         StartupManager.MigrateLegacy();
         Loc.SetLanguage(Settings.Language);
 
+        // Many people install from the Store and never notice an app that lives in the tray, so the first
+        // run always opens the settings window with a short note on where FocusHaze is and how to use it.
+        // An update from a version before 1.4 only starts the clock for the rating prompt.
+        if (Settings.FirstRunUtc is null)
+        {
+            ShowWelcome = !update;
+            Settings.FirstRunUtc = DateTime.UtcNow;
+            Settings.Save();
+        }
+
         _dimmer = new DimController(Settings);
-        _tray = new TrayHost(Settings.Enabled);
+        _tray = new TrayHost(Settings.Enabled, Settings.HotkeyModifiers, Settings.HotkeyKey);
         _dimmer.AddIgnoredWindow(_tray.Handle);
 
         _tray.OpenSettingsRequested += ShowSettings;
         _tray.ToggleRequested += ToggleEnabled;
         _tray.ContextMenuRequested += ShowTrayMenu;
 
-        if (!AppEnvironment.LaunchedAtStartup())
+        if (ShowWelcome || !AppEnvironment.LaunchedAtStartup())
             ShowSettings();
         else
             ScheduleTrim();
@@ -102,10 +120,45 @@ public partial class App : Application
             _window.Closed += (_, _) =>
             {
                 _window = null;
+                ShowWelcome = false;
                 ScheduleTrim();
             };
         }
         _window.Activate();
+        MainWindow window = _window;
+        _dispatcher.TryEnqueue(DispatcherQueuePriority.Low, () => AskForRatingOnce(window));
+    }
+
+    // Ratings matter most for the app's place in the Store, so after about a week of use the Store's own
+    // rating dialog is shown once, over the settings window (the system dialog needs a visible owner).
+    private async void AskForRatingOnce(MainWindow window)
+    {
+        if (!AppEnvironment.IsPackaged || Settings.RatingRequested
+            || DateTime.UtcNow - Settings.FirstRunUtc < TimeSpan.FromDays(7))
+            return;
+        // Saved first, so a failure or a crash never asks twice.
+        Settings.RatingRequested = true;
+        Settings.Save();
+        try
+        {
+            StoreContext store = StoreContext.GetDefault();
+            InitializeWithWindow.Initialize(store, WindowNative.GetWindowHandle(window));
+            await store.RequestRateAndReviewAppAsync();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "rating request");
+        }
+    }
+
+    internal bool IsHotkeyFree(uint modifiers, uint key) => _tray?.IsHotkeyFree(modifiers, key) ?? false;
+
+    internal void ChangeHotkey(uint modifiers, uint key)
+    {
+        Settings.HotkeyModifiers = modifiers;
+        Settings.HotkeyKey = key;
+        _tray?.SetHotkey(modifiers, key);
+        ApplySettings();
     }
 
     private void ShowTrayMenu()

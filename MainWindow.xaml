@@ -30,6 +30,9 @@
                 <TextBlock loc:Localize.Key="AppHeading" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,4" />
                 <TextBlock loc:Localize.Key="AppDescription" Style="{StaticResource SettingsDescriptionStyle}" Margin="0,0,0,16" />
 
+                <!-- First run: where the app lives once this window is closed -->
+                <InfoBar x:Name="WelcomeBar" Severity="Success" IsClosable="False" Margin="0,0,0,8" />
+
                 <!-- Enabled -->
                 <Border Style="{StaticResource SettingsCardStyle}">
                     <Grid>
@@ -39,12 +42,34 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <FontIcon Glyph="&#xE706;" Style="{StaticResource SettingsIconStyle}" />
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock loc:Localize.Key="Enabled_Title" />
-                            <TextBlock x:Name="HotkeyText" Style="{StaticResource SettingsDescriptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" loc:Localize.Key="Enabled_Title" VerticalAlignment="Center" />
                         <ToggleSwitch x:Name="EnabledToggle" Grid.Column="2" OnContent="" OffContent=""
                                       MinWidth="0" Toggled="OnEnabledToggled" />
+                    </Grid>
+                </Border>
+
+                <!-- Shortcut -->
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE765;" Style="{StaticResource SettingsIconStyle}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock loc:Localize.Key="Shortcut_Title" />
+                            <TextBlock x:Name="ShortcutDescription" Style="{StaticResource SettingsDescriptionStyle}" />
+                        </StackPanel>
+                        <Button x:Name="ShortcutButton" Grid.Column="2" VerticalAlignment="Center" Padding="8,6"
+                                Click="OnShortcutClicked">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <ItemsControl x:Name="ShortcutKeys" ItemsPanel="{StaticResource KeysPanelTemplate}"
+                                              ItemTemplate="{StaticResource SmallKeyTemplate}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ShortcutNone" loc:Localize.Key="Shortcut_None" VerticalAlignment="Center" />
+                                <FontIcon Glyph="&#xE70F;" FontSize="14" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </Border>
 

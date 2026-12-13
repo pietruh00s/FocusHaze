@@ -12,12 +12,11 @@ internal sealed class TrayHost : IDisposable
 {
     public const string ClassName = "FocusHaze.TrayHost";
     public const uint WM_SHOW_SETTINGS = Win32.WM_APP + 2;
-    public const string HotkeyDisplayName = "Ctrl+Alt+H";
 
     private const uint WM_TRAYICON = Win32.WM_APP + 1;
     private const uint IconId = 1;
     private const int HotkeyId = 1;
-    private const uint HotkeyVirtualKey = 'H';
+    private const int TestHotkeyId = 2;
 
     private readonly Win32.WndProc _wndProc;
     private readonly IntPtr _hwnd;
@@ -32,9 +31,11 @@ internal sealed class TrayHost : IDisposable
     public event Action? ContextMenuRequested;
 
     public IntPtr Handle => _hwnd;
-    public bool HotkeyRegistered { get; }
+    public bool HotkeyRegistered { get; private set; }
+    private uint _hotkeyModifiers;
+    private uint _hotkeyKey;
 
-    public TrayHost(bool enabled)
+    public TrayHost(bool enabled, uint hotkeyModifiers, uint hotkeyKey)
     {
         _enabled = enabled;
         _wndProc = WndProc;
@@ -43,8 +44,28 @@ internal sealed class TrayHost : IDisposable
         (_icon, _ownsIcon) = LoadIcon();
 
         AddIcon();
-        HotkeyRegistered = Win32.RegisterHotKey(_hwnd, HotkeyId,
-            Win32.MOD_CONTROL | Win32.MOD_ALT | Win32.MOD_NOREPEAT, HotkeyVirtualKey);
+        SetHotkey(hotkeyModifiers, hotkeyKey);
+    }
+
+    /// <summary>Replaces the global shortcut; key 0 removes it. Returns false when another app owns the combination.</summary>
+    public bool SetHotkey(uint modifiers, uint key)
+    {
+        if (HotkeyRegistered)
+            Win32.UnregisterHotKey(_hwnd, HotkeyId);
+        (_hotkeyModifiers, _hotkeyKey) = (modifiers, key);
+        HotkeyRegistered = key != 0 && Win32.RegisterHotKey(_hwnd, HotkeyId, modifiers | Win32.MOD_NOREPEAT, key);
+        return HotkeyRegistered;
+    }
+
+    /// <summary>True when the combination is ours already or nobody (another app, Windows) has taken it.</summary>
+    public bool IsHotkeyFree(uint modifiers, uint key)
+    {
+        if (HotkeyRegistered && modifiers == _hotkeyModifiers && key == _hotkeyKey)
+            return true;
+        if (!Win32.RegisterHotKey(_hwnd, TestHotkeyId, modifiers | Win32.MOD_NOREPEAT, key))
+            return false;
+        Win32.UnregisterHotKey(_hwnd, TestHotkeyId);
+        return true;
     }
 
     public void UpdateState(bool enabled)

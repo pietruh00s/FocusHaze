@@ -56,6 +56,17 @@ internal sealed class AppSettings
         set { if (value) Displays = DisplayMode.Active; }
     }
 
+    /// <summary>On/off shortcut: MOD_* flags and a virtual-key code; key 0 means no shortcut.</summary>
+    public uint HotkeyModifiers { get; set; } = Hotkey.DefaultModifiers;
+
+    public uint HotkeyKey { get; set; } = Hotkey.DefaultKey;
+
+    /// <summary>When this install first ran a version that records it (1.4+); null until then.</summary>
+    public DateTime? FirstRunUtc { get; set; }
+
+    /// <summary>The Store rating prompt is shown once, ever.</summary>
+    public bool RatingRequested { get; set; }
+
     /// <summary>UI language code (e.g. "de"); empty follows the Windows display language.</summary>
     public string Language { get; set; } = "";
 
@@ -82,6 +93,9 @@ internal sealed class AppSettings
     }
 
     public static string FormatColor(byte r, byte g, byte b) => $"#{r:X2}{g:X2}{b:X2}";
+
+    /// <summary>True when an earlier version already saved settings (an update rather than a new install).</summary>
+    public static bool Exists => File.Exists(FilePath) || File.Exists(LegacyFilePath);
 
     public static AppSettings Load()
     {

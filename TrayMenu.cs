@@ -22,7 +22,7 @@ internal sealed class TrayMenu
     private readonly Grid _root = new();
     private readonly MenuFlyout _menu = new() { ShouldConstrainToRootBounds = false };
     private readonly MenuFlyoutItem _settings = new();
-    private readonly ToggleMenuFlyoutItem _dimming = new() { KeyboardAcceleratorTextOverride = TrayHost.HotkeyDisplayName };
+    private readonly ToggleMenuFlyoutItem _dimming = new();
     private readonly MenuFlyoutItem _quit = new();
 
     public event Action? SettingsRequested;
@@ -76,6 +76,7 @@ internal sealed class TrayMenu
         _settings.Text = Loc.Get("Tray_Settings");
         _dimming.Text = Loc.Get("Tray_Dimming");
         _dimming.IsChecked = dimmingOn;
+        _dimming.KeyboardAcceleratorTextOverride = App.Current.HotkeyText;
         _quit.Text = Loc.Get("Tray_Quit");
 
         Win32.GetCursorPos(out var cursor);

@@ -34,7 +34,7 @@ FocusHaze jest dostępny w **[Microsoft Store](https://apps.microsoft.com/detail
 - Opcjonalne przyciemnianie paska zadań
 - Oszczędna pamięć: kilka sekund po starcie albo po zamknięciu ustawień lub menu zajmuje tylko ok. 2–4 MB RAM
 - Ikona w zasobniku systemowym: lewy klik otwiera ustawienia, prawy otwiera menu
-- Globalny skrót **Ctrl+Alt+H** włącza i wyłącza przyciemnianie
+- Globalny skrót **Ctrl+Alt+H** włącza i wyłącza przyciemnianie; w ustawieniach zmienisz go na dowolną kombinację albo wyłączysz
 - Opcjonalne uruchamianie razem z Windows (startuje od razu w zasobniku)
 - Działa tylko jedna instancja; ponowne uruchomienie otwiera ustawienia działającej aplikacji
 - 14 języków interfejsu, przełączanych na żywo: angielski, polski, niemiecki, francuski, hiszpański, włoski, portugalski, niderlandzki, ukraiński, rosyjski, turecki, japoński, koreański i chiński uproszczony. Domyślnie aplikacja używa języka Windows.

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0] – 2026-12-13
+
+### Dodane
+- **Zmiana skrótu klawiszowego** (nowa karta „Skrót klawiszowy” w ustawieniach, wzorowana na PowerToys): kliknij klawisze, naciśnij nową kombinację i zapisz. Okno pokazuje klawisze na bieżąco, odrzuca skróty bez Ctrl, Alt lub Win, ostrzega, gdy kombinacja jest zajęta przez inną aplikację lub Windows, oraz gdy Ctrl+Alt może blokować znaki z Alt Gr. **Przywróć domyślny** wraca do Ctrl+Alt+H, **Usuń skrót** wyłącza go.
+- Pierwsze uruchomienie zawsze otwiera okno ustawień z informacją, że FocusHaze działa w zasobniku obok zegara i jak go włączyć skrótem.
+- Wersja ze Sklepu po ok. 7 dniach używania jednorazowo prosi o ocenę (systemowe okno Microsoft Store, przy otwarciu ustawień).
+
+### Poprawione
+- Gdy aplikacja chowała się do zasobnika, a fokus przechodził na pasek zadań, ekran mógł zostać przyciemniony (zgłoszenie #4, poprawka od CloudedQuartz, PR #5).
+
 ## [1.3.1] – 2026-11-27
 
 ### Zmienione

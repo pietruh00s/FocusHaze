@@ -7,8 +7,22 @@
   <data name="AppHeading" xml:space="preserve"><value>Przyciemnianie tła</value></data>
   <data name="AppDescription" xml:space="preserve"><value>Wszystkie okna poza aktywnym zostają przysłonięte półprzezroczystą zasłoną, dzięki czemu łatwiej skupić się na tym, nad czym pracujesz.</value></data>
   <data name="Enabled_Title" xml:space="preserve"><value>Przyciemniaj okna w tle</value></data>
-  <data name="Hotkey_Available" xml:space="preserve"><value>Skrót klawiszowy: {0}</value></data>
   <data name="Hotkey_Taken" xml:space="preserve"><value>Skrót {0} jest zajęty przez inną aplikację</value></data>
+  <data name="Shortcut_Title" xml:space="preserve"><value>Skrót klawiszowy</value></data>
+  <data name="Shortcut_Description" xml:space="preserve"><value>Włącza i wyłącza przyciemnianie z każdego miejsca</value></data>
+  <data name="Shortcut_None" xml:space="preserve"><value>Brak</value></data>
+  <data name="Shortcut_Edit" xml:space="preserve"><value>Zmień skrót</value></data>
+  <data name="ShortcutDialog_Prompt" xml:space="preserve"><value>Naciśnij kombinację klawiszy, aby zmienić ten skrót</value></data>
+  <data name="ShortcutDialog_Tip" xml:space="preserve"><value>Skrót musi zawierać Ctrl, Alt lub klawisz Windows oraz jeszcze jeden klawisz.</value></data>
+  <data name="ShortcutDialog_Invalid" xml:space="preserve"><value>To nie jest prawidłowy skrót.</value></data>
+  <data name="ShortcutDialog_Taken" xml:space="preserve"><value>Ten skrót jest już używany przez inną aplikację albo przez Windows.</value></data>
+  <data name="ShortcutDialog_AltGr" xml:space="preserve"><value>Skróty z Ctrl i Alt mogą blokować znaki wpisywane klawiszem Alt Gr (np. ą, ę, ł).</value></data>
+  <data name="ShortcutDialog_Save" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="ShortcutDialog_Reset" xml:space="preserve"><value>Przywróć domyślny</value></data>
+  <data name="ShortcutDialog_Cancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="ShortcutDialog_Remove" xml:space="preserve"><value>Usuń skrót</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>FocusHaze działa</value></data>
+  <data name="Welcome_Message" xml:space="preserve"><value>Aplikacja działa w zasobniku systemowym obok zegara – kliknij jej ikonę, aby otworzyć te ustawienia. Naciśnij {0}, aby włączyć lub wyłączyć przyciemnianie. Zamknięcie tego okna nie wyłącza FocusHaze.</value></data>
   <data name="Intensity_Title" xml:space="preserve"><value>Intensywność</value></data>
   <data name="Intensity_Description" xml:space="preserve"><value>Jak mocno przyciemniane są nieaktywne okna</value></data>
   <data name="Color_Title" xml:space="preserve"><value>Kolor zasłony</value></data>

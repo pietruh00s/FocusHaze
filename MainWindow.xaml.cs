@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
         foreach (DisplayMode mode in Enum.GetValues<DisplayMode>())
             DisplaysCombo.Items.Add(new ComboBoxItem { Tag = mode });
         SyncFromSettings();
+        WelcomeBar.IsOpen = App.Current.ShowWelcome;
 
         App.Current.SettingsChanged += SyncFromSettings;
         Closed += (_, _) => App.Current.SettingsChanged -= SyncFromSettings;
@@ -122,8 +123,18 @@ public sealed partial class MainWindow : Window
             DelayCombo.SelectedItem = DelayCombo.Items.Cast<ComboBoxItem>().Last(item => (int)item.Tag <= Math.Max(0, Settings.DimDelayMs));
             _ = RefreshStartupAsync();
 
-            HotkeyText.Text = Loc.Format(App.Current.HotkeyAvailable ? "Hotkey_Available" : "Hotkey_Taken",
-                TrayHost.HotkeyDisplayName);
+            List<string> keys = Hotkey.KeyNames(Settings.HotkeyModifiers, Settings.HotkeyKey);
+            ShortcutKeys.ItemsSource = keys;
+            ShortcutNone.Visibility = keys.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ShortcutDescription.Text = keys.Count > 0 && !App.Current.HotkeyAvailable
+                ? Loc.Format("Hotkey_Taken", App.Current.HotkeyText)
+                : Loc.Get("Shortcut_Description");
+            AutomationProperties.SetName(ShortcutButton,
+                Loc.Get("Shortcut_Edit") + ": " + (keys.Count > 0 ? App.Current.HotkeyText : Loc.Get("Shortcut_None")));
+            ToolTipService.SetToolTip(ShortcutButton, Loc.Get("Shortcut_Edit"));
+
+            WelcomeBar.Title = Loc.Get("Welcome_Title");
+            WelcomeBar.Message = Loc.Format("Welcome_Message", keys.Count > 0 ? App.Current.HotkeyText : "Ctrl+Alt+H");
         }
         finally
         {
@@ -244,6 +255,21 @@ public sealed partial class MainWindow : Window
         bool blocked = state is StartupState.BlockedByUser or StartupState.BlockedByPolicy;
         StartupToggle.IsEnabled = state != StartupState.BlockedByPolicy;
         Localize.SetKey(StartupDescription, blocked ? "Startup_Blocked" : "Startup_Description");
+    }
+
+    private async void OnShortcutClicked(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ShortcutDialog(WindowNative.GetWindowHandle(this), Settings.HotkeyModifiers, Settings.HotkeyKey)
+        {
+            XamlRoot = Content.XamlRoot,
+        };
+        ContentDialogResult result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Primary)
+            App.Current.ChangeHotkey(dialog.Modifiers, dialog.Key);
+        else if (result == ContentDialogResult.Secondary)
+            App.Current.ChangeHotkey(Hotkey.DefaultModifiers, Hotkey.DefaultKey);
+        else if (dialog.Removed)
+            App.Current.ChangeHotkey(0, 0);
     }
 
     private void OnQuitClicked(object sender, RoutedEventArgs e) => App.Current.Shutdown();

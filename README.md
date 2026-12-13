@@ -34,7 +34,7 @@ FocusHaze is available on the **[Microsoft Store](https://apps.microsoft.com/det
 - Optional taskbar dimming
 - Light on memory: a few seconds after start-up, or after you close the settings or the menu, it uses only about 2–4 MB of RAM
 - System tray icon: left-click opens settings, right-click opens a menu
-- Global hotkey **Ctrl+Alt+H** to turn dimming on or off
+- Global hotkey **Ctrl+Alt+H** to turn dimming on or off; change it to any combination or turn it off in the settings
 - Optional start with Windows (straight to the tray)
 - Single instance: launching it again opens the running app's settings
 - 14 UI languages, switchable on the fly: English, Polish, German, French, Spanish, Italian, Portuguese, Dutch, Ukrainian, Russian, Turkish, Japanese, Korean and Simplified Chinese. The app follows your Windows display language by default.
