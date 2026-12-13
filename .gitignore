@@ -3,7 +3,11 @@ obj/
 .vs/
 *.user
 artifacts/
-docs/store/listingData-*.csv
+
+# Publishing workflow, not needed by users (kept locally only)
+docs/store/
+Assets/Store/
+docs/release-notes-*.md
 
 # Former zip release packaging (kept locally only)
 build-release.ps1
