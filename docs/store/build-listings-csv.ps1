@@ -5,11 +5,17 @@
 # 2. pwsh ./docs/store/build-listings-csv.ps1 -Template <path to exported .csv>
 # 3. Partner Center › Import listings › Import .csv › artifacts/store/listings.csv
 #
+# With -Screenshots <folder with <lang>/1-*.png … 4-*.png> it builds a folder import instead: the CSV and a copy of the
+# screenshots in artifacts/store-listing-import/FocusHaze-listings, with DesktopScreenshot1–4 pointing at them.
+# Partner Center › Import listings › Import folder › select that FocusHaze-listings folder.
+#
 # The Field/ID/Type columns of the template are kept exactly as exported (Partner Center requires that).
 # Rows for screenshots and other images are left out of the output, so whatever is set in Partner Center stays.
 param(
     [Parameter(Mandatory)][string]$Template,
-    [string]$Out = (Join-Path $PSScriptRoot '..\..\artifacts\store\listings.csv')
+    [string]$Out = (Join-Path $PSScriptRoot '..\..\artifacts\store\listings.csv'),
+    # artifacts/store-media/screenshots: one folder per language (en, pl, …, zh-Hans) with 1-…png to 4-…png.
+    [string]$Screenshots = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -24,7 +30,17 @@ $typeColumn = $columns[2]    # "Type (Type)"
 # Keep only text fields: deleting a row leaves that field untouched in Partner Center (per Microsoft's docs),
 # while image rows with local paths would require a folder import. Trailer rows are the documented exception
 # (they must not be deleted), so they stay exactly as exported.
-$rows = @($rows | Where-Object { $_.$typeColumn -notlike 'Relative path*' -or $_.$fieldColumn -like 'Trailer*' })
+$keepImages = if ($Screenshots) { '^(Trailer|DesktopScreenshot[1-4]$)' } else { '^Trailer' }
+$rows = @($rows | Where-Object { $_.$typeColumn -notlike 'Relative path*' -or $_.$fieldColumn -match $keepImages })
+
+if ($Screenshots) {
+    # Folder import: one .csv in a root folder, images below it, paths written as "<root>/…" with forward slashes.
+    $root = 'FocusHaze-listings'
+    $importDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..\artifacts\store-listing-import\$root"))
+    if (Test-Path $importDir) { Remove-Item $importDir -Recurse -Force }
+    New-Item -ItemType Directory -Force $importDir | Out-Null
+    $Out = Join-Path $importDir 'listings.csv'
+}
 
 $problems = [System.Collections.Generic.List[string]]::new()
 $used = [System.Collections.Generic.HashSet[string]]::new()
@@ -47,6 +63,17 @@ foreach ($locale in $listings.PSObject.Properties.Name) {
     # Captions for screenshots 1–N, in the order they are uploaded in Partner Center
     # (artifacts/store/screenshots/<lang>/: 1 focus-mail, 2 focus-browser, 3 compare, 4 settings).
     for ($i = 0; $i -lt $data.ScreenshotCaptions.Count; $i++) { $values["DesktopScreenshotCaption$($i + 1)"] = $data.ScreenshotCaptions[$i] }
+    if ($Screenshots) {
+        # listings.json uses Partner Center locales (pt-br, zh-cn); the screenshot folders use the app's languages.
+        $lang = @{ 'zh-cn' = 'zh-Hans' }[$locale]; if (-not $lang) { $lang = $locale.Split('-')[0] }
+        $shots = @(Get-ChildItem (Join-Path $Screenshots $lang) -Filter '?-*.png' | Sort-Object Name)
+        if ($shots.Count -ne 4) { $problems.Add("$locale has $($shots.Count) screenshots in $Screenshots\$lang (expected 4)") }
+        New-Item -ItemType Directory -Force (Join-Path $importDir "screenshots\$lang") | Out-Null
+        foreach ($shot in $shots) {
+            Copy-Item $shot.FullName (Join-Path $importDir "screenshots\$lang\$($shot.Name)")
+            $values["DesktopScreenshot$($shot.Name[0])"] = "$root/screenshots/$lang/$($shot.Name)"
+        }
+    }
     for ($i = 0; $i -lt $data.Features.Count; $i++) { $values["Feature$($i + 1)"] = $data.Features[$i] }
     for ($i = 0; $i -lt $data.SearchTerms.Count; $i++) { $values["SearchTerm$($i + 1)"] = $data.SearchTerms[$i] }
 
@@ -79,5 +106,5 @@ $Out = [IO.Path]::GetFullPath($Out)
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $rows | Select-Object $columns | Export-Csv $Out -NoTypeInformation -UseQuotes Always -Encoding utf8BOM
 
-"Wrote $Out ($($rows.Count) rows, $(@($listings.PSObject.Properties.Name).Count) languages, no image rows)"
+"Wrote $Out ($($rows.Count) rows, $(@($listings.PSObject.Properties.Name).Count) languages, $(if ($Screenshots) { 'screenshots 1–4' } else { 'no image rows' }))"
 if ($problems.Count) { "Problems:"; $problems | ForEach-Object { "  - $_" } } else { "No problems found." }
