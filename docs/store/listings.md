@@ -48,7 +48,8 @@ FocusHaze collects no data, makes no network connections and shows no ads. It's 
 **What's new in this version:** New in 1.4:  
 • Change the Ctrl+Alt+H shortcut to any key combination, or turn it off.  
 • The first start shows where FocusHaze lives: in the system tray next to the clock.  
-• Fixed: the screen could stay dimmed after an app hid itself in the tray.
+• Fixed: the screen could stay dimmed after an app hid itself in the tray.  
+• Fixed: after you switch the language, every list in the settings shows the new language.
 
 New in 1.3:  
 • Each display separately: every monitor keeps its most recently used window bright.  
@@ -95,7 +96,8 @@ FocusHaze nie zbiera żadnych danych, nie łączy się z internetem i nie wyświ
 **Co nowego:** Nowości w 1.4:  
 • Skrót Ctrl+Alt+H możesz zmienić na dowolną kombinację klawiszy albo wyłączyć.  
 • Pierwsze uruchomienie pokazuje, gdzie jest FocusHaze: w zasobniku systemowym obok zegara.  
-• Poprawka: ekran mógł zostać przyciemniony, gdy aplikacja schowała się do zasobnika.
+• Poprawka: ekran mógł zostać przyciemniony, gdy aplikacja schowała się do zasobnika.  
+• Poprawka: po zmianie języka wszystkie listy w ustawieniach pokazują nowy język.
 
 Nowości w 1.3:  
 • Każdy ekran osobno: na każdym monitorze jasne zostaje ostatnio używane okno.  
@@ -142,7 +144,8 @@ FocusHaze sammelt keine Daten, stellt keine Netzwerkverbindungen her und zeigt k
 **Neuerungen:** Neu in 1.4:  
 • Strg+Alt+H lässt sich durch eine beliebige Tastenkombination ersetzen oder abschalten.  
 • Beim ersten Start zeigt FocusHaze, wo es zu finden ist: im Infobereich neben der Uhr.  
-• Behoben: Der Bildschirm konnte abgedunkelt bleiben, wenn sich eine App in den Infobereich zurückzog.
+• Behoben: Der Bildschirm konnte abgedunkelt bleiben, wenn sich eine App in den Infobereich zurückzog.  
+• Behoben: Nach einem Sprachwechsel zeigen alle Listen in den Einstellungen die neue Sprache.
 
 Neu in 1.3:  
 • Jeder Bildschirm einzeln: Auf jedem Monitor bleibt das zuletzt verwendete Fenster hell.  
@@ -189,7 +192,8 @@ FocusHaze ne collecte aucune donnée, n'établit aucune connexion réseau et n'a
 **Nouveautés :** Nouveautés de la 1.4 :  
 • Remplacez le raccourci Ctrl+Alt+H par la combinaison de touches de votre choix, ou désactivez-le.  
 • Au premier lancement, FocusHaze indique où il se trouve : dans la zone de notification, près de l'horloge.  
-• Correction : l'écran pouvait rester assombri quand une application se réduisait dans la zone de notification.
+• Correction : l'écran pouvait rester assombri quand une application se réduisait dans la zone de notification.  
+• Correction : après un changement de langue, toutes les listes des paramètres s'affichent dans la nouvelle langue.
 
 Nouveautés de la version 1.3 :  
 • Chaque écran séparément : sur chaque moniteur, la dernière fenêtre utilisée reste claire.  
@@ -236,7 +240,8 @@ FocusHaze no recopila datos, no se conecta a internet y no muestra anuncios. Ade
 **Novedades:** Novedades de la 1.4:  
 • Cambia el atajo Ctrl+Alt+H por cualquier combinación de teclas o desactívalo.  
 • El primer inicio muestra dónde está FocusHaze: en la bandeja del sistema, junto al reloj.  
-• Corregido: la pantalla podía quedarse oscurecida cuando una aplicación se ocultaba en la bandeja.
+• Corregido: la pantalla podía quedarse oscurecida cuando una aplicación se ocultaba en la bandeja.  
+• Corregido: al cambiar el idioma, todas las listas de la configuración muestran el nuevo idioma.
 
 Novedades de la versión 1.3:  
 • Cada pantalla por separado: en cada monitor, la última ventana usada sigue iluminada.  
@@ -283,7 +288,8 @@ FocusHaze non raccoglie dati, non si connette a internet e non mostra pubblicit�
 **Novità:** Novità della 1.4:  
 • Sostituisci la scorciatoia Ctrl+Alt+H con qualsiasi combinazione di tasti, oppure disattivala.  
 • Al primo avvio FocusHaze mostra dove si trova: nell'area di notifica accanto all'orologio.  
-• Corretto: lo schermo poteva restare oscurato quando un'app si nascondeva nell'area di notifica.
+• Corretto: lo schermo poteva restare oscurato quando un'app si nascondeva nell'area di notifica.  
+• Corretto: dopo aver cambiato lingua, tutti gli elenchi delle impostazioni mostrano la nuova lingua.
 
 Novità della versione 1.3:  
 • Ogni schermo separatamente: su ogni monitor resta chiara l'ultima finestra usata.  
@@ -330,7 +336,8 @@ O FocusHaze não coleta dados, não se conecta à internet e não exibe anúncio
 **Novidades:** Novidades da 1.4:  
 • Troque o atalho Ctrl+Alt+H por qualquer combinação de teclas ou desative-o.  
 • A primeira execução mostra onde o FocusHaze fica: na bandeja do sistema, ao lado do relógio.  
-• Corrigido: a tela podia continuar escurecida quando um aplicativo se escondia na bandeja.
+• Corrigido: a tela podia continuar escurecida quando um aplicativo se escondia na bandeja.  
+• Corrigido: depois de trocar o idioma, todas as listas das configurações mostram o novo idioma.
 
 Novidades da versão 1.3:  
 • Cada tela separadamente: em cada monitor, a última janela usada continua clara.  
@@ -377,7 +384,8 @@ FocusHaze verzamelt geen gegevens, maakt geen netwerkverbindingen en toont geen 
 **Nieuw in deze versie:** Nieuw in 1.4:  
 • Vervang de sneltoets Ctrl+Alt+H door elke toetsencombinatie die je wilt, of zet hem uit.  
 • Bij de eerste start laat FocusHaze zien waar het staat: in het systeemvak naast de klok.  
-• Opgelost: het scherm kon gedimd blijven als een app zich in het systeemvak verborg.
+• Opgelost: het scherm kon gedimd blijven als een app zich in het systeemvak verborg.  
+• Opgelost: na het wisselen van taal tonen alle lijsten in de instellingen de nieuwe taal.
 
 Nieuw in 1.3:  
 • Elk scherm apart: op elk beeldscherm blijft het laatst gebruikte venster helder.  
@@ -424,7 +432,8 @@ FocusHaze не збирає жодних даних, не підключаєть
 **Що нового:** Нове у 1.4:  
 • Сполучення Ctrl+Alt+H можна замінити будь-якою комбінацією клавіш або вимкнути.  
 • Під час першого запуску FocusHaze показує, де він розташований: у системному треї біля годинника.  
-• Виправлено: екран міг залишатися затемненим, коли програма ховалася в трей.
+• Виправлено: екран міг залишатися затемненим, коли програма ховалася в трей.  
+• Виправлено: після зміни мови всі списки в налаштуваннях показують нову мову.
 
 Нове у версії 1.3:  
 • Кожен екран окремо: на кожному моніторі останнє використане вікно залишається яскравим.  
@@ -471,7 +480,8 @@ FocusHaze не собирает никаких данных, не подключ
 **Что нового:** Новое в 1.4:  
 • Сочетание Ctrl+Alt+H можно заменить любой комбинацией клавиш или отключить.  
 • При первом запуске FocusHaze показывает, где он находится: в области уведомлений рядом с часами.  
-• Исправлено: экран мог оставаться затемнённым, когда приложение сворачивалось в трей.
+• Исправлено: экран мог оставаться затемнённым, когда приложение сворачивалось в трей.  
+• Исправлено: после смены языка все списки в настройках отображаются на новом языке.
 
 Новое в версии 1.3:  
 • Каждый экран отдельно: на каждом мониторе последнее использованное окно остаётся ярким.  
@@ -518,7 +528,8 @@ FocusHaze hiçbir veri toplamaz, ağ bağlantısı kurmaz ve reklam göstermez. 
 **Yenilikler:** 1.4'teki yenilikler:  
 • Ctrl+Alt+H kısayolunu istediğiniz tuş birleşimiyle değiştirin veya kapatın.  
 • İlk açılışta FocusHaze nerede olduğunu gösterir: saatin yanındaki sistem tepsisinde.  
-• Düzeltildi: bir uygulama tepsiye gizlendiğinde ekran karartılmış kalabiliyordu.
+• Düzeltildi: bir uygulama tepsiye gizlendiğinde ekran karartılmış kalabiliyordu.  
+• Düzeltildi: dil değiştirildikten sonra ayarlardaki tüm listeler yeni dilde görünür.
 
 1.3 sürümündeki yenilikler:  
 • Her ekran ayrı: her monitörde en son kullanılan pencere parlak kalır.  
@@ -565,7 +576,8 @@ FocusHaze はデータを一切収集せず、ネットワークに接続せず�
 **新機能:** 1.4 の新機能:  
 • Ctrl+Alt+H を好きなキーの組み合わせに変更したり、オフにしたりできます。  
 • 初回起動時に、FocusHaze の場所(時計の横のシステム トレイ)を表示します。  
-• 修正: アプリがトレイに隠れたとき、画面が暗いままになることがありました。
+• 修正: アプリがトレイに隠れたとき、画面が暗いままになることがありました。  
+• 修正: 言語を切り替えると、設定内のすべての一覧が新しい言語で表示されます。
 
 バージョン 1.3 の新機能:  
 • 画面ごとに個別: 各モニターで最後に使ったウィンドウが明るいままになります。  
@@ -612,7 +624,8 @@ FocusHaze는 어떤 데이터도 수집하지 않으며, 네트워크에 연결�
 **새로운 기능:** 1.4의 새로운 기능:  
 • Ctrl+Alt+H를 원하는 키 조합으로 바꾸거나 끌 수 있습니다.  
 • 처음 실행하면 FocusHaze의 위치(시계 옆 시스템 트레이)를 알려 줍니다.  
-• 수정: 앱이 트레이로 숨으면 화면이 계속 어둡게 남을 수 있던 문제.
+• 수정: 앱이 트레이로 숨으면 화면이 계속 어둡게 남을 수 있던 문제.  
+• 수정: 언어를 바꾸면 설정의 모든 목록이 새 언어로 표시됩니다.
 
 1.3 버전의 새로운 기능:  
 • 화면마다 따로: 각 모니터에서 마지막으로 사용한 창이 밝게 유지됩니다.  
@@ -659,7 +672,8 @@ FocusHaze 不收集任何数据，不进行网络连接，也不显示广告。�
 **新增功能:** 1.4 新功能：  
 • 可将 Ctrl+Alt+H 改为任意组合键，或将其关闭。  
 • 首次启动时会显示 FocusHaze 的位置：时钟旁的系统托盘。  
-• 修复：应用隐藏到托盘后，屏幕可能一直保持调暗。
+• 修复：应用隐藏到托盘后，屏幕可能一直保持调暗。  
+• 修复：切换语言后，设置中的所有列表都会显示新语言。
 
 1.3 版新功能：  
 • 每个屏幕单独处理：每个显示器上最后使用的窗口保持明亮。  

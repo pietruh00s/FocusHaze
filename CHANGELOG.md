@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.1] – 2026-12-13
+
+### Poprawione
+- Po zmianie języka zamknięte listy „Opóźnienie przyciemniania” i „Wiele ekranów” pokazywały wybraną wartość w poprzednim języku (błąd był też w 1.3).
+
 ## [1.4.0] – 2026-12-13
 
 ### Dodane
