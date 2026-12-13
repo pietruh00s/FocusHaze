@@ -15,7 +15,10 @@ param(
     [Parameter(Mandatory)][string]$Template,
     [string]$Out = (Join-Path $PSScriptRoot '..\..\artifacts\store\listings.csv'),
     # artifacts/store-media/screenshots: one folder per language (en, pl, …, zh-Hans) with 1-…png to 4-…png.
-    [string]$Screenshots = ''
+    [string]$Screenshots = '',
+    # 16:9 Super hero art (PromoImage1920x1080; 1920×1080 or 3840×2160, no text), the same for every language.
+    # Needs -Screenshots (folder import), e.g. artifacts/store-media/FocusHaze-hero-3840x2160.png.
+    [string]$Hero = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -30,7 +33,8 @@ $typeColumn = $columns[2]    # "Type (Type)"
 # Keep only text fields: deleting a row leaves that field untouched in Partner Center (per Microsoft's docs),
 # while image rows with local paths would require a folder import. Trailer rows are the documented exception
 # (they must not be deleted), so they stay exactly as exported.
-$keepImages = if ($Screenshots) { '^(Trailer|DesktopScreenshot[1-4]$)' } else { '^Trailer' }
+if ($Hero -and -not $Screenshots) { throw '-Hero needs -Screenshots (images go in only with a folder import)' }
+$keepImages = if ($Screenshots) { '^(Trailer|DesktopScreenshot[1-4]$' + $(if ($Hero) { '|PromoImage1920x1080$' }) + ')' } else { '^Trailer' }
 $rows = @($rows | Where-Object { $_.$typeColumn -notlike 'Relative path*' -or $_.$fieldColumn -match $keepImages })
 
 if ($Screenshots) {
@@ -40,6 +44,14 @@ if ($Screenshots) {
     if (Test-Path $importDir) { Remove-Item $importDir -Recurse -Force }
     New-Item -ItemType Directory -Force $importDir | Out-Null
     $Out = Join-Path $importDir 'listings.csv'
+    if ($Hero) {
+        Add-Type -AssemblyName System.Drawing
+        $img = [System.Drawing.Image]::FromFile([IO.Path]::GetFullPath($Hero)); $size = "$($img.Width)x$($img.Height)"; $img.Dispose()
+        if ($size -notin '1920x1080', '3840x2160') { throw "Super hero art must be 1920x1080 or 3840x2160, not $size" }
+        New-Item -ItemType Directory -Force (Join-Path $importDir 'hero') | Out-Null
+        Copy-Item $Hero (Join-Path $importDir "hero\$(Split-Path $Hero -Leaf)")
+        $heroPath = "$root/hero/$(Split-Path $Hero -Leaf)"
+    }
 }
 
 $problems = [System.Collections.Generic.List[string]]::new()
@@ -74,6 +86,7 @@ foreach ($locale in $listings.PSObject.Properties.Name) {
             $values["DesktopScreenshot$($shot.Name[0])"] = "$root/screenshots/$lang/$($shot.Name)"
         }
     }
+    if ($Hero) { $values['PromoImage1920x1080'] = $heroPath }
     for ($i = 0; $i -lt $data.Features.Count; $i++) { $values["Feature$($i + 1)"] = $data.Features[$i] }
     for ($i = 0; $i -lt $data.SearchTerms.Count; $i++) { $values["SearchTerm$($i + 1)"] = $data.SearchTerms[$i] }
 
@@ -106,5 +119,5 @@ $Out = [IO.Path]::GetFullPath($Out)
 New-Item -ItemType Directory -Force (Split-Path $Out) | Out-Null
 $rows | Select-Object $columns | Export-Csv $Out -NoTypeInformation -UseQuotes Always -Encoding utf8BOM
 
-"Wrote $Out ($($rows.Count) rows, $(@($listings.PSObject.Properties.Name).Count) languages, $(if ($Screenshots) { 'screenshots 1–4' } else { 'no image rows' }))"
+"Wrote $Out ($($rows.Count) rows, $(@($listings.PSObject.Properties.Name).Count) languages, $(if ($Screenshots) { 'screenshots 1–4' + $(if ($Hero) { ', super hero art' }) } else { 'no image rows' }))"
 if ($problems.Count) { "Problems:"; $problems | ForEach-Object { "  - $_" } } else { "No problems found." }
