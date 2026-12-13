@@ -114,6 +114,10 @@ public sealed partial class MainWindow : Window
             FadePanel.Visibility = Settings.Animate ? Visibility.Visible : Visibility.Collapsed;
             foreach (ComboBoxItem item in DisplaysCombo.Items)
                 item.Content = Loc.Get("Displays_" + item.Tag);
+            // A closed ComboBox keeps showing the old text of its selected item after a language switch;
+            // clearing the selection first makes it redraw.
+            DisplaysCombo.SelectedItem = null;
+            DelayCombo.SelectedItem = null;
             DisplaysCombo.SelectedItem = DisplaysCombo.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(item => (DisplayMode)item.Tag == Settings.Displays) ?? DisplaysCombo.Items[0];
             TaskbarToggle.IsOn = Settings.DimTaskbar;

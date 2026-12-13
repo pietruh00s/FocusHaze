@@ -257,7 +257,7 @@
           <h3>Make it yours</h3>
           <p>Choose how strong the haze is, its color and how fast it follows you. Changes apply instantly.</p>
         </div>
-        <img class="shot" src="assets/settings.jpg" alt="FocusHaze settings window: intensity, haze color, smooth transitions" width="1920" height="1080" loading="lazy">
+        <img class="shot" src="assets/settings.jpg" alt="FocusHaze settings window: keyboard shortcut, intensity, haze color, transitions, delay, taskbar, displays, language and startup" width="1920" height="1080" loading="lazy">
       </div>
       </div>
     </section>
@@ -444,6 +444,15 @@
     <section class="wrap" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
       <details>
+        <summary>I installed FocusHaze. Where is it?</summary>
+        <p>Open it once from the Start menu (or with <strong>Open</strong> in the Microsoft Store). The first start opens the settings with a short note on how it works. After that FocusHaze has no window to keep open: it lives in the notification area next to the clock. If you don't see its icon, click the <strong>^</strong> arrow there; you can drag the icon onto the taskbar to keep it in view.</p>
+        <p>Closing the settings window keeps it running. To have it start by itself when you sign in, turn on <strong>Start with Windows</strong> in the settings.</p>
+      </details>
+      <details>
+        <summary>Can I change or turn off Ctrl+Alt+H?</summary>
+        <p>Yes. In the settings, click the keys next to <strong>Keyboard shortcut</strong>, press the combination you want and choose <strong>Save</strong>. It needs <kbd>Ctrl</kbd>, <kbd>Alt</kbd> or the <kbd>Win</kbd> key plus one more key, and FocusHaze tells you if another app or Windows already uses it. <strong>Remove shortcut</strong> turns it off, <strong>Reset</strong> brings back <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd>.</p>
+      </details>
+      <details>
         <summary>Is FocusHaze like HazeOver for Windows?</summary>
         <p>Yes – FocusHaze brings the same idea to Windows: everything except the active window is dimmed so you can concentrate. It was inspired by HazeOver for macOS, but it's an independent app built natively for Windows 10 and 11.</p>
       </details>
@@ -473,6 +482,10 @@
         <summary>Why is the download about 60 MB if it uses only 2–4 MB of RAM?</summary>
         <p>Most of the download is .NET, the runtime FocusHaze is built on. The app carries its own copy, so you don't have to install anything else, and it keeps working when other apps update or remove theirs. The code is also precompiled for your processor, which makes the files bigger but lets the app start faster. The Windows App SDK, the library behind the Windows 11 look of the settings window, is a shared Microsoft package that the Store installs once for all apps that use it. Your PC downloads only the version for its processor (x64 or ARM64).</p>
         <p>Download size isn't memory use. While it runs, FocusHaze loads only what it needs and gives the rest back to Windows, so Task Manager shows about 2–4 MB.</p>
+      </details>
+      <details>
+        <summary>How do I quit or uninstall it?</summary>
+        <p>To quit, right-click the FocusHaze icon in the notification area and choose <strong>Quit</strong>, or use <strong>Quit FocusHaze</strong> at the bottom of the settings. To uninstall, right-click FocusHaze in the Start menu and choose <strong>Uninstall</strong>.</p>
       </details>
       <details>
         <summary>Which Windows versions are supported?</summary>
