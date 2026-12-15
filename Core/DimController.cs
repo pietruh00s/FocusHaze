@@ -149,7 +149,7 @@ internal sealed class DimController : IDisposable
             // Explorer and packaged apps take the foreground while still hidden or cloaked, which lifted the
             // haze; once the foreground window actually appears, dim around it.
             case Win32.EVENT_OBJECT_SHOW or Win32.EVENT_OBJECT_UNCLOAKED
-                when hwnd != _target && hwnd == Win32.GetForegroundWindow():
+                when hwnd != _target && hwnd == ForegroundTarget():
                 Refresh(switching: true);
                 break;
 
@@ -186,7 +186,7 @@ internal sealed class DimController : IDisposable
             return;
         }
 
-        IntPtr foreground = Win32.GetForegroundWindow();
+        IntPtr foreground = ForegroundTarget();
         switch (Classify(foreground))
         {
             case TargetKind.Ignore:
@@ -340,6 +340,13 @@ internal sealed class DimController : IDisposable
             zone.Hide(FadeMs);
         _taskbar.Hide(FadeMs);
     }
+
+    private IntPtr ForegroundTarget() =>
+        WindowGroup.Target(
+            Win32.GetForegroundWindow(),
+            h => Win32.GetWindow(h, Win32.GW_OWNER),
+            h => IgnoredClasses.Contains(Win32.GetClassName(h)),
+            h => Classify(h) == TargetKind.Dim);
 
     // Popup menus are ignored too, but they belong to apps rather than to the taskbar.
     private static bool IsShellSurface(IntPtr hwnd)
