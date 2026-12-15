@@ -76,6 +76,36 @@ internal sealed class DimOverlay : IDisposable
         Win32.SetWindowRgn(_hwnd, region, true);
     }
 
+    // The holes last cut by SetRegionExcept, relative to Bounds; re-setting an unchanged region would redraw for nothing.
+    private string _holes = "";
+
+    /// <summary>Shows the haze over its whole bounds except <paramref name="holes"/> (screen coordinates).</summary>
+    public void SetRegionExcept(IEnumerable<Win32.RECT> holes)
+    {
+        var parts = holes.Select(r => r.Intersect(Bounds)).Where(r => !r.IsEmpty)
+            .Select(r => new Win32.RECT(r.Left - Bounds.Left, r.Top - Bounds.Top, r.Right - Bounds.Left, r.Bottom - Bounds.Top))
+            .ToList();
+        string key = $"{Bounds.Width}x{Bounds.Height}:" + string.Join(";", parts.Select(r => $"{r.Left},{r.Top},{r.Right},{r.Bottom}"));
+        if (key == _holes)
+            return;
+        _holes = key;
+
+        if (parts.Count == 0)
+        {
+            Win32.SetWindowRgn(_hwnd, IntPtr.Zero, true);
+            return;
+        }
+        IntPtr region = Win32.CreateRectRgn(0, 0, Bounds.Width, Bounds.Height);
+        foreach (Win32.RECT r in parts)
+        {
+            IntPtr part = Win32.CreateRectRgn(r.Left, r.Top, r.Right, r.Bottom);
+            Win32.CombineRgn(region, region, part, Win32.RGN_DIFF);
+            Win32.DeleteObject(part);
+        }
+        // The window owns the region from here on.
+        Win32.SetWindowRgn(_hwnd, region, true);
+    }
+
     /// <summary>Queues re-placing the haze (at its current bounds) beneath <paramref name="insertAfter"/>.</summary>
     public IntPtr DeferPlace(IntPtr batch, IntPtr insertAfter)
     {

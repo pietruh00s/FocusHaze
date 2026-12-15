@@ -38,6 +38,7 @@ internal static class Win32
     public static readonly IntPtr HWND_TOPMOST = new(-1);
 
     public const int RGN_OR = 2;
+    public const int RGN_DIFF = 4;
 
     public const uint GA_ROOT = 2;
     public const uint GA_ROOTOWNER = 3;

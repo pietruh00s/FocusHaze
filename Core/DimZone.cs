@@ -69,6 +69,9 @@ internal sealed class DimZone : IDisposable
         _haze.FadeTo(alpha, fadeMs);
     }
 
+    /// <summary>Leaves <paramref name="holes"/> (the taskbars) clear of this zone's haze.</summary>
+    public void CutOut(IReadOnlyList<Win32.RECT> holes) => _haze.SetRegionExcept(holes);
+
     private bool TryStartTransition(IntPtr previous, IntPtr target, Win32.RECT bounds, byte alpha, int fadeMs)
     {
         if (previous == IntPtr.Zero || !Win32.IsWindow(previous) || Win32.IsIconic(previous)

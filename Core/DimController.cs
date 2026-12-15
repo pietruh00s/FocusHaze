@@ -227,15 +227,22 @@ internal sealed class DimController : IDisposable
 
         byte alpha = _settings.Alpha;
         int fadeMs = FadeMs;
+        // The taskbar is see-through (with transparency effects on), so haze beneath it would dim it
+        // even with DimTaskbar off, and twice with it on: the taskbar gets only its own haze.
+        // shortcut: a transition overlay over a window reaching behind the taskbar still shows through it for the fade.
+        List<Win32.RECT> taskbars = TaskbarRects().ToList();
         for (int i = 0; i < _zones.Count; i++)
         {
             if (i < plan.Count && plan[i].Target != IntPtr.Zero)
+            {
                 _zones[i].Show(plan[i].Target, plan[i].Bounds, switching, alpha, fadeMs);
+                _zones[i].CutOut(taskbars);
+            }
             else
                 _zones[i].Hide(fadeMs);
         }
 
-        ShowTaskbarHaze(plan.Where(p => p.Target != IntPtr.Zero).Select(p => p.Bounds), alpha, fadeMs);
+        ShowTaskbarHaze(taskbars, plan.Where(p => p.Target != IntPtr.Zero).Select(p => p.Bounds), alpha, fadeMs);
     }
 
     /// <summary>Which window stays bright over which area, one entry per zone.</summary>
@@ -290,10 +297,10 @@ internal sealed class DimController : IDisposable
         return Win32.GetMonitorInfo(monitor, ref info) ? info.rcMonitor : null;
     }
 
-    private void ShowTaskbarHaze(IEnumerable<Win32.RECT> dimmed, byte alpha, int fadeMs)
+    private void ShowTaskbarHaze(List<Win32.RECT> taskbars, IEnumerable<Win32.RECT> dimmed, byte alpha, int fadeMs)
     {
         var rects = _settings.DimTaskbar
-            ? TaskbarRects().SelectMany(t => dimmed.Select(d => t.Intersect(d))).Where(r => !r.IsEmpty).ToList()
+            ? taskbars.SelectMany(t => dimmed.Select(d => t.Intersect(d))).Where(r => !r.IsEmpty).ToList()
             : [];
         if (rects.Count == 0)
         {

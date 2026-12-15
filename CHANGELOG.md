@@ -1,5 +1,10 @@
 # Changelog
 
+## [Niewydane]
+
+### Poprawione
+- Przy włączonych efektach przezroczystości Windows pasek zadań był przyciemniony, nawet gdy opcja „Przyciemniaj pasek zadań” była wyłączona (warstwa przyciemnienia przebijała przez półprzezroczysty pasek), a po jej włączeniu – podwójnie. Teraz pasek przyciemnia tylko jego własna warstwa i tylko przy włączonej opcji.
+
 ## [1.4.1] – 2026-12-13
 
 ### Poprawione
