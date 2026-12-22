@@ -57,7 +57,12 @@ internal sealed class AppSettings
     }
 
     /// <summary>Apps whose windows are never dimmed.</summary>
-    public List<ExcludedApp> ExcludedApps { get; set; } = [];
+    public List<ExcludedApp> ExcludedApps
+    {
+        get;
+        // A hand-edited settings file can hold nulls here.
+        set => field = [.. (value ?? []).Where(app => !string.IsNullOrEmpty(app?.Exe))];
+    } = [];
 
     /// <summary>On/off shortcut: MOD_* flags and a virtual-key code; key 0 means no shortcut.</summary>
     public uint HotkeyModifiers { get; set; } = Hotkey.DefaultModifiers;

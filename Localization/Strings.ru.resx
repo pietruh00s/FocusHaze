@@ -65,5 +65,5 @@
   <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Выберите из открытых сейчас приложений</value></data>
   <data name="ExcludedDialog_Add" xml:space="preserve"><value>Добавить</value></data>
   <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Указать программу (.exe)…</value></data>
-  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Сейчас не открыто других приложений.</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Других открытых приложений сейчас нет.</value></data>
 </root>

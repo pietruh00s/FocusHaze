@@ -59,11 +59,11 @@
   <data name="Taskbar_Description" xml:space="preserve"><value>La barra de tareas se atenúa junto con las ventanas inactivas</value></data>
   <data name="Excluded_Title" xml:space="preserve"><value>Aplicaciones excluidas</value></data>
   <data name="Excluded_Description" xml:space="preserve"><value>Las ventanas de estas aplicaciones nunca se atenúan</value></data>
-  <data name="Excluded_Add" xml:space="preserve"><value>Agregar aplicación</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>Añadir aplicación</value></data>
   <data name="Excluded_Remove" xml:space="preserve"><value>Quitar {0}</value></data>
   <data name="ExcludedDialog_Title" xml:space="preserve"><value>Excluir aplicaciones</value></data>
   <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Elige entre las aplicaciones abiertas ahora</value></data>
-  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Agregar</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Añadir</value></data>
   <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Buscar un programa (.exe)…</value></data>
   <data name="ExcludedDialog_Empty" xml:space="preserve"><value>No hay otras aplicaciones abiertas en este momento.</value></data>
 </root>

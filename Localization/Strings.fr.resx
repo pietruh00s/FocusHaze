@@ -64,6 +64,6 @@
   <data name="ExcludedDialog_Title" xml:space="preserve"><value>Exclure des applications</value></data>
   <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Choisissez parmi les applications ouvertes en ce moment</value></data>
   <data name="ExcludedDialog_Add" xml:space="preserve"><value>Ajouter</value></data>
-  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Rechercher un programme (.exe)…</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Choisir un autre programme (.exe)…</value></data>
   <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Aucune autre application n’est ouverte pour le moment.</value></data>
 </root>

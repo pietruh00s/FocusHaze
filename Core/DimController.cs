@@ -306,6 +306,8 @@ internal sealed class DimController : IDisposable
         }
     }
 
+    private uint _passes;
+
     // The windows that shape the haze, front to back; none without excluded apps.
     private List<(IntPtr Handle, Cut Cut)> CuttingWindows()
     {
@@ -314,11 +316,16 @@ internal sealed class DimController : IDisposable
         if (_settings.ExcludedApps.Count == 0)
             return windows;
 
+        // Each pass leaves a few kilobytes of garbage, which .NET would let grow to tens of megabytes before collecting it.
+        if (++_passes % 100 == 0)
+            GC.Collect(0);
+
         var names = _settings.ExcludedApps.Select(app => app.Exe).ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (IntPtr h = Win32.GetTopWindow(IntPtr.Zero); h != IntPtr.Zero; h = Win32.GetWindow(h, Win32.GW_HWNDNEXT))
         {
+            // Most windows are invisible: skipping them first keeps this cheap while a window is being moved.
             // Topmost windows are above the haze anyway, and often invisible full-screen overlays.
-            if (Win32.IsTopmost(h) || Classify(h) != TargetKind.Dim || !Win32.TryGetFrameBounds(h, out var frame) || frame.IsEmpty)
+            if (!Win32.IsWindowVisible(h) || Win32.IsTopmost(h) || Classify(h) != TargetKind.Dim || !Win32.TryGetFrameBounds(h, out var frame) || frame.IsEmpty)
                 continue;
             bool excluded = ExcludedApp.PathOf(h) is { } path && names.Contains(Path.GetFileName(path));
             if (excluded)

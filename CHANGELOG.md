@@ -1,6 +1,6 @@
 # Changelog
 
-## Niewydane
+## [1.5.0] – 2026-12-22
 
 ### Dodane
 - **Wykluczone aplikacje** (zgłoszenie #7): okna wybranych programów nigdy nie są przyciemniane, także gdy pracujesz w innym oknie. Programy dodaje się w ustawieniach z listy otwartych aplikacji albo wskazując plik .exe.

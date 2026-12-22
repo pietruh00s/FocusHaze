@@ -396,16 +396,20 @@ internal static class Win32
 
     public static bool IsTopmost(IntPtr hWnd) => ((long)GetWindowLongPtr(hWnd, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
 
+    // Shared by the helpers below: they run for every window whenever one moves, and new buffers would add up to megabytes.
+    [ThreadStatic] private static char[]? t_buffer;
+    private static char[] Buffer => t_buffer ??= new char[1024];
+
     public static string GetClassName(IntPtr hWnd)
     {
-        var buffer = new char[256];
+        char[] buffer = Buffer;
         int length = GetClassName(hWnd, buffer, buffer.Length);
         return new string(buffer, 0, Math.Max(0, length));
     }
 
     public static string GetWindowText(IntPtr hWnd)
     {
-        var buffer = new char[256];
+        char[] buffer = Buffer;
         return new string(buffer, 0, Math.Max(0, GetWindowText(hWnd, buffer, buffer.Length)));
     }
 
@@ -417,7 +421,7 @@ internal static class Win32
             return null;
         try
         {
-            var buffer = new char[1024];
+            char[] buffer = Buffer;
             uint size = (uint)buffer.Length;
             return QueryFullProcessImageName(process, 0, buffer, ref size) ? new string(buffer, 0, (int)size) : null;
         }
