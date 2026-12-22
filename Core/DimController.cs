@@ -193,7 +193,7 @@ internal sealed class DimController : IDisposable
             // Explorer and packaged apps take the foreground while still hidden or cloaked, which lifted the
             // haze; once the foreground window actually appears, dim around it.
             case Win32.EVENT_OBJECT_SHOW or Win32.EVENT_OBJECT_UNCLOAKED
-                when hwnd != _target && hwnd == Win32.GetForegroundWindow():
+                when hwnd != _target && hwnd == ResolveTarget(Win32.GetForegroundWindow()):
                 Refresh(switching: true);
                 break;
 
@@ -230,7 +230,7 @@ internal sealed class DimController : IDisposable
             return;
         }
 
-        IntPtr foreground = activated != IntPtr.Zero ? activated : Win32.GetForegroundWindow();
+        IntPtr foreground = ResolveTarget(activated != IntPtr.Zero ? activated : Win32.GetForegroundWindow());
         switch (Classify(foreground))
         {
             case TargetKind.Ignore:
@@ -380,16 +380,18 @@ internal sealed class DimController : IDisposable
     }
 
     // The highest app window on a display, which is the one used there most recently (activating a window
-    // brings it to the top). Topmost windows are skipped: they are never dimmed anyway.
+    // brings it to the top). Owned windows resolve to their owner group; topmost windows are skipped.
     private IntPtr TopWindowOn(IntPtr monitor)
     {
         for (IntPtr h = Win32.GetTopWindow(IntPtr.Zero); h != IntPtr.Zero; h = Win32.GetWindow(h, Win32.GW_HWNDNEXT))
         {
-            if (Win32.IsTopmost(h) || Win32.IsToolWindow(h) || Win32.GetWindow(h, Win32.GW_OWNER) != IntPtr.Zero
-                || Classify(h) != TargetKind.Dim || !Win32.TryGetFrameBounds(h, out var frame) || frame.IsEmpty)
+            if (Win32.IsTopmost(h))
                 continue;
-            if (Win32.MonitorFromWindow(h, Win32.MONITOR_DEFAULTTONEAREST) == monitor)
-                return h;
+            IntPtr target = ResolveTarget(h);
+            if (!Win32.IsTopmost(target) && Classify(target) == TargetKind.Dim
+                && Win32.TryGetFrameBounds(target, out var frame) && !frame.IsEmpty
+                && Win32.MonitorFromWindow(target, Win32.MONITOR_DEFAULTTONEAREST) == monitor)
+                return target;
         }
         return IntPtr.Zero;
     }
@@ -454,6 +456,19 @@ internal sealed class DimController : IDisposable
             zone.Hide(FadeMs);
         _taskbar.Hide(FadeMs);
     }
+
+    // Resolves a window to the highest visible, dimmable owner in its chain: an owned window and its
+    // owner form one bright group. Unowned windows (including unowned tool windows) resolve to themselves.
+    // Owners need frame bounds, and in per-display modes they must be on the same monitor as the window.
+    private IntPtr ResolveTarget(IntPtr hwnd) =>
+        WindowGroup.Target(
+            hwnd,
+            h => Win32.GetWindow(h, Win32.GW_OWNER),
+            h => IgnoredClasses.Contains(Win32.GetClassName(h)),
+            h => Classify(h) == TargetKind.Dim,
+            h => Win32.TryGetFrameBounds(h, out var frame) && !frame.IsEmpty,
+            h => Win32.MonitorFromWindow(h, Win32.MONITOR_DEFAULTTONEAREST),
+            _settings.Displays != DisplayMode.All);
 
     // Popup menus are ignored too, but they belong to apps rather than to the taskbar.
     private static bool IsShellSurface(IntPtr hwnd)

@@ -53,6 +53,10 @@
     <Compile Remove="tools\**" />
     <None Remove="tools\**" />
     <Content Remove="tools\**" />
+    <!-- Tests are a separate project. -->
+    <Compile Remove="tests\**" />
+    <None Remove="tests\**" />
+    <Content Remove="tests\**" />
   </ItemGroup>
 
   <ItemGroup>
