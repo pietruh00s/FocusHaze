@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:FocusHaze.Localization"
+    xmlns:local="using:FocusHaze"
     Title="FocusHaze">
 
     <Window.SystemBackdrop>
@@ -210,6 +211,53 @@
                         </StackPanel>
                         <ComboBox x:Name="DisplaysCombo" Grid.Column="2" MinWidth="200" VerticalAlignment="Center"
                                   SelectionChanged="OnDisplaysChanged" />
+                    </Grid>
+                </Border>
+
+                <!-- Excluded apps -->
+                <Border Style="{StaticResource SettingsCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <FontIcon Glyph="&#xECC9;" Style="{StaticResource SettingsIconStyle}" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock loc:Localize.Key="Excluded_Title" />
+                            <TextBlock loc:Localize.Key="Excluded_Description" Style="{StaticResource SettingsDescriptionStyle}" />
+                        </StackPanel>
+                        <Button loc:Localize.Key="Excluded_Add" Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0"
+                                Click="OnAddExcludedClicked" />
+                        <ItemsControl x:Name="ExcludedList" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="local:AppEntry">
+                                    <Grid ColumnSpacing="12" Padding="0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xECAA;" FontSize="20" Visibility="{x:Bind GlyphVisibility, Mode=OneWay}" />
+                                        <Image Source="{x:Bind Icon, Mode=OneWay}" Width="24" Height="24" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{x:Bind Exe}" TextTrimming="CharacterEllipsis"
+                                                       Style="{StaticResource SettingsDescriptionStyle}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Tag="{x:Bind}" Click="OnRemoveExcludedClicked"
+                                                Style="{StaticResource SubtleButtonStyle}" Width="32" Height="32" Padding="0"
+                                                AutomationProperties.Name="{x:Bind RemoveText}" ToolTipService.ToolTip="{x:Bind RemoveText}">
+                                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </Grid>
                 </Border>
 

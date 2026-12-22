@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>Escurecer a barra de tarefas</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>A barra de tarefas é escurecida junto com as janelas inativas</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>Aplicativos excluídos</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>As janelas destes aplicativos nunca são escurecidas</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>Adicionar aplicativo</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>Remover {0}</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>Excluir aplicativos</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Escolha entre os aplicativos abertos agora</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Adicionar</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Procurar um programa (.exe)…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Nenhum outro aplicativo está aberto no momento.</value></data>
 </root>

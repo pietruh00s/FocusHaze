@@ -43,8 +43,13 @@ internal sealed class DimZone : IDisposable
         _transition.SetColor(colorRef);
     }
 
-    public void Show(IntPtr target, Win32.RECT bounds, bool switching, byte alpha, int fadeMs)
+    /// <param name="cuts">The parts of the area to leave clear (taskbars, excluded apps).</param>
+    /// <param name="fadePrevious">False when the window that lost focus is not to be dimmed.</param>
+    public void Show(IntPtr target, Win32.RECT bounds, IReadOnlyList<Cut> cuts, bool fadePrevious, bool switching, byte alpha, int fadeMs)
     {
+        // Before the haze moves, so it never covers an excluded window for a frame.
+        _haze.SetRegion(bounds, cuts);
+
         // Another event for a switch that is already fading: let it finish.
         if (switching && target == Target && TransitionFrom != IntPtr.Zero)
             return;
@@ -56,7 +61,7 @@ internal sealed class DimZone : IDisposable
         Target = target;
 
         // Switching windows within an already dimmed area: only the window that lost focus fades in.
-        if (switching && fadeMs > 0 && previous != target && _haze.IsShown && _haze.Bounds.Equals(bounds)
+        if (switching && fadePrevious && fadeMs > 0 && previous != target && _haze.IsShown && _haze.Bounds.Equals(bounds)
             && TryStartTransition(previous, target, bounds, alpha, fadeMs))
             return;
 
@@ -69,8 +74,8 @@ internal sealed class DimZone : IDisposable
         _haze.FadeTo(alpha, fadeMs);
     }
 
-    /// <summary>Leaves <paramref name="holes"/> (the taskbars) clear of this zone's haze.</summary>
-    public void CutOut(IReadOnlyList<Win32.RECT> holes) => _haze.SetRegionExcept(holes);
+    /// <summary>Updates the clear parts without moving the haze.</summary>
+    public void SetCuts(IReadOnlyList<Cut> cuts) => _haze.SetRegion(_haze.Bounds, cuts);
 
     private bool TryStartTransition(IntPtr previous, IntPtr target, Win32.RECT bounds, byte alpha, int fadeMs)
     {

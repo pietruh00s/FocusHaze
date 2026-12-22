@@ -49,6 +49,11 @@ internal sealed class DimController : IDisposable
     private readonly DispatcherQueueTimer _delay;
     private IntPtr _delayFor;
 
+    // Windows of excluded apps found by the last Cuts(), and the hook that follows them (only with exclusions set).
+    private readonly HashSet<IntPtr> _excludedWindows = [];
+    private readonly DispatcherQueueTimer _recut;
+    private IntPtr _locationHook;
+
     public DimController(AppSettings settings)
     {
         _settings = settings;
@@ -61,12 +66,19 @@ internal sealed class DimController : IDisposable
         _delay.IsRepeating = false;
         _delay.Tick += (_, _) => SafeRefresh(switching: true, delayed: true);
 
+        // Window events come in bursts; the clear areas are updated once per burst.
+        _recut = _dispatcher.CreateTimer();
+        _recut.IsRepeating = false;
+        _recut.Interval = TimeSpan.FromMilliseconds(30);
+        _recut.Tick += (_, _) => SafeUpdateCuts();
+
         _winEventProc = OnWinEvent;
         Hook(Win32.EVENT_SYSTEM_FOREGROUND);
         Hook(Win32.EVENT_SYSTEM_MOVESIZEEND);
         Hook(Win32.EVENT_SYSTEM_MINIMIZESTART, Win32.EVENT_SYSTEM_MINIMIZEEND);
         Hook(Win32.EVENT_OBJECT_DESTROY, Win32.EVENT_OBJECT_HIDE);
         Hook(Win32.EVENT_OBJECT_CLOAKED, Win32.EVENT_OBJECT_UNCLOAKED);
+        UpdateLocationHook();
 
         Refresh();
     }
@@ -80,7 +92,24 @@ internal sealed class DimController : IDisposable
         foreach (DimZone zone in _zones)
             zone.SetColor(settings.ColorRef);
         _taskbar.SetColor(settings.ColorRef);
+        UpdateLocationHook();
         Refresh();
+    }
+
+    // This event fires for everything that moves on screen, so it is only listened to when it is needed.
+    private void UpdateLocationHook()
+    {
+        bool needed = _settings.ExcludedApps.Count > 0;
+        if (needed && _locationHook == IntPtr.Zero)
+        {
+            _locationHook = Win32.SetWinEventHook(Win32.EVENT_OBJECT_LOCATIONCHANGE, Win32.EVENT_OBJECT_LOCATIONCHANGE,
+                IntPtr.Zero, _winEventProc, 0, 0, Win32.WINEVENT_OUTOFCONTEXT);
+        }
+        else if (!needed && _locationHook != IntPtr.Zero)
+        {
+            Win32.UnhookWinEvent(_locationHook);
+            _locationHook = IntPtr.Zero;
+        }
     }
 
     private DimZone AddZone()
@@ -116,6 +145,17 @@ internal sealed class DimController : IDisposable
     {
         if (idObject != Win32.OBJID_WINDOW || idChild != 0)
             return;
+
+        if (eventType == Win32.EVENT_OBJECT_LOCATIONCHANGE)
+        {
+            if (_excludedWindows.Contains(hwnd) && hwnd != _target && !_recut.IsRunning)
+                _recut.Start();
+            return;
+        }
+
+        // Any window that comes, goes or moves can uncover or cover one of an excluded app.
+        if (_settings.ExcludedApps.Count > 0 && !_recut.IsRunning)
+            _recut.Start();
 
         // The window being faded in went away: finish its transition right away.
         if (eventType is Win32.EVENT_SYSTEM_MINIMIZESTART or Win32.EVENT_OBJECT_DESTROY
@@ -235,18 +275,81 @@ internal sealed class DimController : IDisposable
         // even with DimTaskbar off, and twice with it on: the taskbar gets only its own haze.
         // shortcut: a transition overlay over a window reaching behind the taskbar still shows through it for the fade.
         List<Win32.RECT> taskbars = TaskbarRects().ToList();
+        List<(IntPtr Handle, Cut Cut)> windows = CuttingWindows();
         for (int i = 0; i < _zones.Count; i++)
         {
             if (i < plan.Count && plan[i].Target != IntPtr.Zero)
-            {
-                _zones[i].Show(plan[i].Target, plan[i].Bounds, switching, alpha, fadeMs);
-                _zones[i].CutOut(taskbars);
-            }
+                _zones[i].Show(plan[i].Target, plan[i].Bounds, Cuts(plan[i].Target, windows, taskbars),
+                    !_excludedWindows.Contains(_zones[i].Target), switching, alpha, fadeMs);
             else
                 _zones[i].Hide(fadeMs);
         }
 
         ShowTaskbarHaze(taskbars, plan.Where(p => p.Target != IntPtr.Zero).Select(p => p.Bounds), alpha, fadeMs);
+    }
+
+    private void SafeUpdateCuts()
+    {
+        try
+        {
+            if (_target == IntPtr.Zero)
+                return;
+            List<Win32.RECT> taskbars = TaskbarRects().ToList();
+            List<(IntPtr Handle, Cut Cut)> windows = CuttingWindows();
+            foreach (DimZone zone in _zones)
+                if (zone.Target != IntPtr.Zero)
+                    zone.SetCuts(Cuts(zone.Target, windows, taskbars));
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "cuts");
+        }
+    }
+
+    // The windows that shape the haze, front to back; none without excluded apps.
+    private List<(IntPtr Handle, Cut Cut)> CuttingWindows()
+    {
+        var windows = new List<(IntPtr, Cut)>();
+        _excludedWindows.Clear();
+        if (_settings.ExcludedApps.Count == 0)
+            return windows;
+
+        var names = _settings.ExcludedApps.Select(app => app.Exe).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (IntPtr h = Win32.GetTopWindow(IntPtr.Zero); h != IntPtr.Zero; h = Win32.GetWindow(h, Win32.GW_HWNDNEXT))
+        {
+            // Topmost windows are above the haze anyway, and often invisible full-screen overlays.
+            if (Win32.IsTopmost(h) || Classify(h) != TargetKind.Dim || !Win32.TryGetFrameBounds(h, out var frame) || frame.IsEmpty)
+                continue;
+            bool excluded = ExcludedApp.PathOf(h) is { } path && names.Contains(Path.GetFileName(path));
+            if (excluded)
+                _excludedWindows.Add(h);
+            windows.Add((h, new Cut(frame, excluded, CornerRadius(h, frame))));
+        }
+        return windows;
+    }
+
+    /// <summary>
+    /// What the haze beneath <paramref name="target"/> leaves clear: the taskbars, and windows of excluded apps where
+    /// they can be seen. Windows are painted from the bottom up: an excluded one makes a hole, any other one above it
+    /// closes the part it covers. The target and ordinary windows in front of it are above the haze, so they don't
+    /// count; otherwise dragging the target would leave its old shape on an excluded window.
+    /// </summary>
+    private static List<Cut> Cuts(IntPtr target, List<(IntPtr Handle, Cut Cut)> windows, List<Win32.RECT> taskbars)
+    {
+        // A topmost target is not in the list: then every window is beneath the haze.
+        int front = windows.FindIndex(w => w.Handle == target);
+        List<Cut> cuts = windows.Where((w, i) => i > front || (i < front && w.Cut.Hole)).Select(w => w.Cut).Reverse().ToList();
+        cuts.AddRange(taskbars.Select(rect => new Cut(rect, Hole: true)));
+        return cuts;
+    }
+
+    // Windows 11 rounds window corners by 8 px, except for maximized and full-screen windows.
+    private static int CornerRadius(IntPtr hwnd, Win32.RECT frame)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000) || Win32.IsZoomed(hwnd)
+            || MonitorBounds(Win32.MonitorFromWindow(hwnd, Win32.MONITOR_DEFAULTTONEAREST)) is { } monitor && monitor.Equals(frame))
+            return 0;
+        return (int)(8 * Win32.GetDpiForWindow(hwnd) / 96);
     }
 
     /// <summary>Which window stays bright over which area, one entry per zone.</summary>
@@ -388,7 +491,10 @@ internal sealed class DimController : IDisposable
         foreach (IntPtr hook in _hooks)
             Win32.UnhookWinEvent(hook);
         _hooks.Clear();
+        if (_locationHook != IntPtr.Zero)
+            Win32.UnhookWinEvent(_locationHook);
         _delay.Stop();
+        _recut.Stop();
         foreach (DimZone zone in _zones)
             zone.Dispose();
         _taskbar.Dispose();

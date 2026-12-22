@@ -137,6 +137,8 @@ public sealed partial class MainWindow : Window
                 Loc.Get("Shortcut_Edit") + ": " + (keys.Count > 0 ? App.Current.HotkeyText : Loc.Get("Shortcut_None")));
             ToolTipService.SetToolTip(ShortcutButton, Loc.Get("Shortcut_Edit"));
 
+            ShowExcludedApps();
+
             WelcomeBar.Title = Loc.Get("Welcome_Title");
             WelcomeBar.Message = Loc.Format("Welcome_Message", keys.Count > 0 ? App.Current.HotkeyText : "Ctrl+Alt+H");
         }
@@ -144,6 +146,38 @@ public sealed partial class MainWindow : Window
         {
             _syncing = false;
         }
+    }
+
+    // Rebuilt only when it changed, so the icons don't reload while a slider moves.
+    private string? _excludedShown;
+
+    private void ShowExcludedApps()
+    {
+        string key = Loc.Culture.Name + "|" + string.Join("|", Settings.ExcludedApps.Select(app => app.Exe));
+        if (key == _excludedShown)
+            return;
+        _excludedShown = key;
+        ExcludedList.ItemsSource = Settings.ExcludedApps.Select(app => new AppEntry(app)).ToList();
+        ExcludedList.Visibility = Settings.ExcludedApps.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void OnAddExcludedClicked(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ExcludedAppsDialog(AppWindow.Id, Settings.ExcludedApps.Select(app => app.Exe))
+        {
+            XamlRoot = Content.XamlRoot,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            return;
+        List<ExcludedApp> added = [.. dialog.Selected];
+        Update(s => s.ExcludedApps = [.. s.ExcludedApps.Concat(added).DistinctBy(app => app.Exe, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(app => app.Name, StringComparer.CurrentCultureIgnoreCase)]);
+    }
+
+    private void OnRemoveExcludedClicked(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: AppEntry entry })
+            Update(s => s.ExcludedApps.Remove(entry.App));
     }
 
     private void Update(Action<AppSettings> change)

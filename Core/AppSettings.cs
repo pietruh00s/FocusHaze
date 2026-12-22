@@ -56,6 +56,9 @@ internal sealed class AppSettings
         set { if (value) Displays = DisplayMode.Active; }
     }
 
+    /// <summary>Apps whose windows are never dimmed.</summary>
+    public List<ExcludedApp> ExcludedApps { get; set; } = [];
+
     /// <summary>On/off shortcut: MOD_* flags and a virtual-key code; key 0 means no shortcut.</summary>
     public uint HotkeyModifiers { get; set; } = Hotkey.DefaultModifiers;
 

@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>Przyciemniaj pasek zadań</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>Pasek zadań jest przyciemniany razem z nieaktywnymi oknami</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>Wykluczone aplikacje</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>Okna tych aplikacji nigdy nie są przyciemniane</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>Dodaj aplikację</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>Usuń: {0}</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>Wyklucz aplikacje</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Wybierz spośród otwartych teraz aplikacji</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Wskaż program (.exe)…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Żadna inna aplikacja nie jest teraz otwarta.</value></data>
 </root>

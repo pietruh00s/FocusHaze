@@ -32,6 +32,7 @@ FocusHaze is available on the **[Microsoft Store](https://apps.microsoft.com/det
 - Dim all displays, only the display with the active window, or each display separately (every monitor keeps its most recently used window bright)
 - Optional delay before dimming after you switch windows (up to 5 minutes)
 - Optional taskbar dimming
+- Excluded apps: windows of the apps you pick are never dimmed
 - Light on memory: a few seconds after start-up, or after you close the settings or the menu, it uses only about 2–4 MB of RAM
 - System tray icon: left-click opens settings, right-click opens a menu
 - Global hotkey **Ctrl+Alt+H** to turn dimming on or off; change it to any combination or turn it off in the settings
@@ -64,7 +65,7 @@ Settings are stored in `%LOCALAPPDATA%\FocusHaze\settings.json`.
 ## How it works
 
 - `Core/DimOverlay.cs`: a native Win32 window (`WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`) filled with a solid color, with its opacity set through `SetLayeredWindowAttributes`.
-- `Core/DimController.cs`: uses `SetWinEventHook` to watch foreground changes, minimizing, closing, hiding and showing of windows, then calls `SetWindowPos` to place the haze in the Z-order **directly beneath** the active window, so everything behind it is dimmed. With **each display separately**, every display gets its own haze (`Core/DimZone.cs`) beneath the highest window on that display. The haze disappears when the desktop is focused. The taskbar, the Alt+Tab switcher and the Start menu don't affect it.
+- `Core/DimController.cs`: uses `SetWinEventHook` to watch foreground changes, minimizing, closing, hiding and showing of windows, then calls `SetWindowPos` to place the haze in the Z-order **directly beneath** the active window, so everything behind it is dimmed. With **each display separately**, every display gets its own haze (`Core/DimZone.cs`) beneath the highest window on that display. Windows of excluded apps stay bright through holes cut in the haze (`SetWindowRgn`), so the window order doesn't change. The haze disappears when the desktop is focused. The taskbar, the Alt+Tab switcher and the Start menu don't affect it.
 - `Core/TrayHost.cs`: a hidden window that owns the tray icon, its context menu, the global hotkey and the signal from a second instance.
 - `MainWindow.xaml`: the WinUI 3 settings window (Mica, custom title bar).
 

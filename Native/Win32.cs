@@ -63,6 +63,7 @@ internal static class Win32
     public const uint EVENT_OBJECT_DESTROY = 0x8001;
     public const uint EVENT_OBJECT_SHOW = 0x8002;
     public const uint EVENT_OBJECT_HIDE = 0x8003;
+    public const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;
     public const uint EVENT_OBJECT_CLOAKED = 0x8017;
     public const uint EVENT_OBJECT_UNCLOAKED = 0x8018;
     public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
@@ -230,6 +231,15 @@ internal static class Win32
     public static extern bool IsIconic(IntPtr hWnd);
 
     [DllImport("user32.dll")]
+    public static extern bool IsZoomed(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetWindowText(IntPtr hWnd, [Out] char[] text, int maxCount);
+
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    [DllImport("user32.dll")]
     public static extern IntPtr GetTopWindow(IntPtr hWnd);
 
     [DllImport("user32.dll")]
@@ -343,6 +353,9 @@ internal static class Win32
     public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
 
     [DllImport("gdi32.dll")]
+    public static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int ellipseWidth, int ellipseHeight);
+
+    [DllImport("gdi32.dll")]
     public static extern int CombineRgn(IntPtr dest, IntPtr src1, IntPtr src2, int mode);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
@@ -350,6 +363,17 @@ internal static class Win32
 
     [DllImport("kernel32.dll")]
     public static extern IntPtr GetCurrentProcess();
+
+    public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+    [DllImport("kernel32.dll")]
+    public static extern IntPtr OpenProcess(uint access, bool inheritHandle, uint processId);
+
+    [DllImport("kernel32.dll")]
+    public static extern bool CloseHandle(IntPtr handle);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    public static extern bool QueryFullProcessImageName(IntPtr process, uint flags, [Out] char[] path, ref uint size);
 
     /// <summary>With -1, -1 removes as many pages as possible from the process's working set.</summary>
     [DllImport("kernel32.dll")]
@@ -377,6 +401,30 @@ internal static class Win32
         var buffer = new char[256];
         int length = GetClassName(hWnd, buffer, buffer.Length);
         return new string(buffer, 0, Math.Max(0, length));
+    }
+
+    public static string GetWindowText(IntPtr hWnd)
+    {
+        var buffer = new char[256];
+        return new string(buffer, 0, Math.Max(0, GetWindowText(hWnd, buffer, buffer.Length)));
+    }
+
+    /// <summary>The full path of a process's executable (also for elevated processes), or null.</summary>
+    public static string? GetProcessPath(uint processId)
+    {
+        IntPtr process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+        if (process == IntPtr.Zero)
+            return null;
+        try
+        {
+            var buffer = new char[1024];
+            uint size = (uint)buffer.Length;
+            return QueryFullProcessImageName(process, 0, buffer, ref size) ? new string(buffer, 0, (int)size) : null;
+        }
+        finally
+        {
+            CloseHandle(process);
+        }
     }
 
     public static bool IsCloaked(IntPtr hWnd) =>

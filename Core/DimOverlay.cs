@@ -76,30 +76,36 @@ internal sealed class DimOverlay : IDisposable
         Win32.SetWindowRgn(_hwnd, region, true);
     }
 
-    // The holes last cut by SetRegionExcept, relative to Bounds; re-setting an unchanged region would redraw for nothing.
-    private string _holes = "";
+    // The region last set by SetRegion(bounds, cuts); re-setting an unchanged one would redraw for nothing.
+    private string _cuts = "";
 
-    /// <summary>Shows the haze over its whole bounds except <paramref name="holes"/> (screen coordinates).</summary>
-    public void SetRegionExcept(IEnumerable<Win32.RECT> holes)
+    /// <summary>Applies <paramref name="cuts"/> in order to a haze that is about to cover <paramref name="bounds"/>.</summary>
+    public void SetRegion(Win32.RECT bounds, IEnumerable<Cut> cuts)
     {
-        var parts = holes.Select(r => r.Intersect(Bounds)).Where(r => !r.IsEmpty)
-            .Select(r => new Win32.RECT(r.Left - Bounds.Left, r.Top - Bounds.Top, r.Right - Bounds.Left, r.Bottom - Bounds.Top))
+        var parts = cuts.Where(c => !c.Area.Intersect(bounds).IsEmpty)
+            .Select(c => c with { Area = new(c.Area.Left - bounds.Left, c.Area.Top - bounds.Top, c.Area.Right - bounds.Left, c.Area.Bottom - bounds.Top) })
+            // Filling before the first hole changes nothing.
+            .SkipWhile(c => !c.Hole)
             .ToList();
-        string key = $"{Bounds.Width}x{Bounds.Height}:" + string.Join(";", parts.Select(r => $"{r.Left},{r.Top},{r.Right},{r.Bottom}"));
-        if (key == _holes)
+        string key = $"{bounds.Width}x{bounds.Height}:"
+            + string.Join(";", parts.Select(c => $"{c.Hole},{c.Area.Left},{c.Area.Top},{c.Area.Right},{c.Area.Bottom},{c.Corner}"));
+        if (key == _cuts)
             return;
-        _holes = key;
+        _cuts = key;
 
         if (parts.Count == 0)
         {
             Win32.SetWindowRgn(_hwnd, IntPtr.Zero, true);
             return;
         }
-        IntPtr region = Win32.CreateRectRgn(0, 0, Bounds.Width, Bounds.Height);
-        foreach (Win32.RECT r in parts)
+        IntPtr region = Win32.CreateRectRgn(0, 0, bounds.Width, bounds.Height);
+        foreach ((Win32.RECT r, bool hole, int corner) in parts)
         {
-            IntPtr part = Win32.CreateRectRgn(r.Left, r.Top, r.Right, r.Bottom);
-            Win32.CombineRgn(region, region, part, Win32.RGN_DIFF);
+            // CreateRoundRectRgn leaves out the last row and column.
+            IntPtr part = corner > 0
+                ? Win32.CreateRoundRectRgn(r.Left, r.Top, r.Right + 1, r.Bottom + 1, corner * 2, corner * 2)
+                : Win32.CreateRectRgn(r.Left, r.Top, r.Right, r.Bottom);
+            Win32.CombineRgn(region, region, part, hole ? Win32.RGN_DIFF : Win32.RGN_OR);
             Win32.DeleteObject(part);
         }
         // The window owns the region from here on.

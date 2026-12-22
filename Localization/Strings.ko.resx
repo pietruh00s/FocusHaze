@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0}분</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>작업 표시줄 어둡게 하기</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>비활성 창과 함께 작업 표시줄도 어둡게 합니다</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>제외된 앱</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>이 앱의 창은 어두워지지 않습니다</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>앱 추가</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>{0} 제거</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>앱 제외</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>현재 열려 있는 앱에서 선택하세요</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>추가</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>프로그램(.exe) 찾아보기…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>현재 열려 있는 다른 앱이 없습니다.</value></data>
 </root>

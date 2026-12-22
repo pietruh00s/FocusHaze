@@ -2,6 +2,9 @@
 
 ## Niewydane
 
+### Dodane
+- **Wykluczone aplikacje** (zgłoszenie #7): okna wybranych programów nigdy nie są przyciemniane, także gdy pracujesz w innym oknie. Programy dodaje się w ustawieniach z listy otwartych aplikacji albo wskazując plik .exe.
+
 ### Poprawione
 - Gdy aplikacja (np. Mailbird) otwierała link w już uruchomionej przeglądarce, jej okno mogło zostać jasne aż do następnego przełączenia okna (zgłoszenie #6).
 

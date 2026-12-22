@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0} min</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>Taakbalk dimmen</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>De taakbalk wordt samen met inactieve vensters gedimd</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>Uitgesloten apps</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>Vensters van deze apps worden nooit gedimd</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>App toevoegen</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>{0} verwijderen</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>Apps uitsluiten</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Kies uit de apps die nu geopend zijn</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Toevoegen</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Een programma zoeken (.exe)…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Er zijn nu geen andere apps geopend.</value></data>
 </root>

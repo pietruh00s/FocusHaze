@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0} dk</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>Görev çubuğunu karart</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>Görev çubuğu, etkin olmayan pencerelerle birlikte karartılır</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>Hariç tutulan uygulamalar</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>Bu uygulamaların pencereleri hiçbir zaman karartılmaz</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>Uygulama ekle</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>Kaldır: {0}</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>Uygulamaları hariç tut</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Şu anda açık olan uygulamalardan seçin</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Program bul (.exe)…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Şu anda başka açık uygulama yok.</value></data>
 </root>

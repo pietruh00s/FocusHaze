@@ -57,4 +57,13 @@
   <data name="Delay_Minutes" xml:space="preserve"><value>{0} мин</value></data>
   <data name="Taskbar_Title" xml:space="preserve"><value>Затемнять панель задач</value></data>
   <data name="Taskbar_Description" xml:space="preserve"><value>Панель задач затемняется вместе с неактивными окнами</value></data>
+  <data name="Excluded_Title" xml:space="preserve"><value>Исключённые приложения</value></data>
+  <data name="Excluded_Description" xml:space="preserve"><value>Окна этих приложений никогда не затемняются</value></data>
+  <data name="Excluded_Add" xml:space="preserve"><value>Добавить приложение</value></data>
+  <data name="Excluded_Remove" xml:space="preserve"><value>Удалить: {0}</value></data>
+  <data name="ExcludedDialog_Title" xml:space="preserve"><value>Исключить приложения</value></data>
+  <data name="ExcludedDialog_Prompt" xml:space="preserve"><value>Выберите из открытых сейчас приложений</value></data>
+  <data name="ExcludedDialog_Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="ExcludedDialog_Browse" xml:space="preserve"><value>Указать программу (.exe)…</value></data>
+  <data name="ExcludedDialog_Empty" xml:space="preserve"><value>Сейчас не открыто других приложений.</value></data>
 </root>
