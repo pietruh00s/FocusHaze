@@ -34,6 +34,9 @@ internal sealed class DimZone : IDisposable
     /// <summary>The window kept bright above the haze; zero while hidden.</summary>
     public IntPtr Target { get; private set; }
 
+    /// <summary>The area the haze covers, from the last placement.</summary>
+    public Win32.RECT Bounds => _haze.Bounds;
+
     /// <summary>The window currently fading into the haze, if any.</summary>
     public IntPtr TransitionFrom { get; private set; }
 

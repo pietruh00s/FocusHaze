@@ -24,6 +24,12 @@ internal sealed class DimController : IDisposable
         "#32768", // popup menu
     };
 
+    // The windows the haze is cut around: the taskbar is translucent, so haze behind it would tint
+    // it. Their handles are kept so a geometry event reads their rectangles directly; the list is
+    // rebuilt on every refresh.
+    private static readonly string[] ClearClasses = ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
+    private List<IntPtr> _clearWindows = [];
+
     // Focusing the desktop (e.g. Win+D) lifts the haze entirely.
     private static readonly HashSet<string> DesktopClasses = new(StringComparer.Ordinal) { "Progman", "WorkerW" };
 
@@ -49,10 +55,9 @@ internal sealed class DimController : IDisposable
     private readonly DispatcherQueueTimer _delay;
     private IntPtr _delayFor;
 
-    // Windows of excluded apps found by the last Cuts(), and the hook that follows them (only with exclusions set).
+    // Windows of excluded apps found by the last Cuts().
     private readonly HashSet<IntPtr> _excludedWindows = [];
     private readonly DispatcherQueueTimer _recut;
-    private IntPtr _locationHook;
 
     public DimController(AppSettings settings)
     {
@@ -78,7 +83,7 @@ internal sealed class DimController : IDisposable
         Hook(Win32.EVENT_SYSTEM_MINIMIZESTART, Win32.EVENT_SYSTEM_MINIMIZEEND);
         Hook(Win32.EVENT_OBJECT_DESTROY, Win32.EVENT_OBJECT_HIDE);
         Hook(Win32.EVENT_OBJECT_CLOAKED, Win32.EVENT_OBJECT_UNCLOAKED);
-        UpdateLocationHook();
+        Hook(Win32.EVENT_OBJECT_LOCATIONCHANGE);
 
         Refresh();
     }
@@ -92,24 +97,7 @@ internal sealed class DimController : IDisposable
         foreach (DimZone zone in _zones)
             zone.SetColor(settings.ColorRef);
         _taskbar.SetColor(settings.ColorRef);
-        UpdateLocationHook();
         Refresh();
-    }
-
-    // This event fires for everything that moves on screen, so it is only listened to when it is needed.
-    private void UpdateLocationHook()
-    {
-        bool needed = _settings.ExcludedApps.Count > 0;
-        if (needed && _locationHook == IntPtr.Zero)
-        {
-            _locationHook = Win32.SetWinEventHook(Win32.EVENT_OBJECT_LOCATIONCHANGE, Win32.EVENT_OBJECT_LOCATIONCHANGE,
-                IntPtr.Zero, _winEventProc, 0, 0, Win32.WINEVENT_OUTOFCONTEXT);
-        }
-        else if (!needed && _locationHook != IntPtr.Zero)
-        {
-            Win32.UnhookWinEvent(_locationHook);
-            _locationHook = IntPtr.Zero;
-        }
     }
 
     private DimZone AddZone()
@@ -150,6 +138,10 @@ internal sealed class DimController : IDisposable
         {
             if (_excludedWindows.Contains(hwnd) && hwnd != _target && !_recut.IsRunning)
                 _recut.Start();
+            // A window moved or resized (an auto-hiding taskbar slides in and out): keep the areas
+            // the haze is cut around on their windows, without re-arranging the target.
+            if (_clearWindows.Contains(hwnd))
+                SyncCutOuts();
             return;
         }
 
@@ -224,6 +216,7 @@ internal sealed class DimController : IDisposable
 
     public void Refresh(bool switching = false, bool delayed = false, IntPtr activated = default)
     {
+        _clearWindows = FindClearWindows();
         if (!_settings.Enabled)
         {
             HideAll();
@@ -274,7 +267,7 @@ internal sealed class DimController : IDisposable
         // The taskbar is see-through (with transparency effects on), so haze beneath it would dim it
         // even with DimTaskbar off, and twice with it on: the taskbar gets only its own haze.
         // shortcut: a transition overlay over a window reaching behind the taskbar still shows through it for the fade.
-        List<Win32.RECT> taskbars = TaskbarRects().ToList();
+        List<Win32.RECT> taskbars = TaskbarRects();
         List<(IntPtr Handle, Cut Cut)> windows = CuttingWindows();
         for (int i = 0; i < _zones.Count; i++)
         {
@@ -294,16 +287,20 @@ internal sealed class DimController : IDisposable
         {
             if (_target == IntPtr.Zero)
                 return;
-            List<Win32.RECT> taskbars = TaskbarRects().ToList();
-            List<(IntPtr Handle, Cut Cut)> windows = CuttingWindows();
-            foreach (DimZone zone in _zones)
-                if (zone.Target != IntPtr.Zero)
-                    zone.SetCuts(Cuts(zone.Target, windows, taskbars));
+            UpdateZoneCuts(TaskbarRects());
         }
         catch (Exception ex)
         {
             CrashLog.Write(ex, "cuts");
         }
+    }
+
+    private void UpdateZoneCuts(List<Win32.RECT> taskbars)
+    {
+        List<(IntPtr Handle, Cut Cut)> windows = CuttingWindows();
+        foreach (DimZone zone in _zones)
+            if (zone.Target != IntPtr.Zero)
+                zone.SetCuts(Cuts(zone.Target, windows, taskbars));
     }
 
     private uint _passes;
@@ -431,19 +428,41 @@ internal sealed class DimController : IDisposable
         _taskbar.FadeTo(alpha, fadeMs);
     }
 
-    // shortcut: an auto-hiding taskbar is dimmed where it was at the last refresh, not as it slides in;
-    // tracking EVENT_OBJECT_LOCATIONCHANGE for the taskbar windows would fix that if people ask.
-    private static IEnumerable<Win32.RECT> TaskbarRects()
+    // The shell recreates the taskbars when Explorer restarts; they are looked up again on every refresh.
+    private static List<IntPtr> FindClearWindows()
     {
-        foreach (string className in (string[])["Shell_TrayWnd", "Shell_SecondaryTrayWnd"])
+        var windows = new List<IntPtr>();
+        foreach (string className in ClearClasses)
         {
             for (IntPtr h = Win32.FindWindowEx(IntPtr.Zero, IntPtr.Zero, className, null); h != IntPtr.Zero;
                  h = Win32.FindWindowEx(IntPtr.Zero, h, className, null))
             {
-                if (Win32.IsWindowVisible(h) && Win32.GetWindowRect(h, out var rect))
-                    yield return rect;
+                windows.Add(h);
             }
         }
+        return windows;
+    }
+
+    private List<Win32.RECT> TaskbarRects()
+    {
+        List<Win32.RECT> rects = [];
+        foreach (IntPtr hwnd in _clearWindows)
+            if (Win32.IsWindowVisible(hwnd) && Win32.GetWindowRect(hwnd, out var rect))
+                rects.Add(rect);
+        return rects;
+    }
+
+    // Keeps the clear windows (the taskbar) out of every zone's haze and dims them with their own
+    // haze, if enabled. Only their areas are touched, so a running window-switch fade is not cut short.
+    private void SyncCutOuts()
+    {
+        if (_target == IntPtr.Zero)
+            return;
+        List<Win32.RECT> taskbars = TaskbarRects();
+        UpdateZoneCuts(taskbars);
+        if (!IsShellSurface(Win32.GetForegroundWindow()))
+            ShowTaskbarHaze(taskbars, _zones.Where(zone => zone.Target != IntPtr.Zero).Select(zone => zone.Bounds),
+                _settings.Alpha, fadeMs: 0);
     }
 
     private void HideAll()
@@ -498,8 +517,6 @@ internal sealed class DimController : IDisposable
         foreach (IntPtr hook in _hooks)
             Win32.UnhookWinEvent(hook);
         _hooks.Clear();
-        if (_locationHook != IntPtr.Zero)
-            Win32.UnhookWinEvent(_locationHook);
         _delay.Stop();
         _recut.Stop();
         foreach (DimZone zone in _zones)
