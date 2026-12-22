@@ -1,5 +1,10 @@
 # Changelog
 
+## Niewydane
+
+### Poprawione
+- Gdy aplikacja (np. Mailbird) otwierała link w już uruchomionej przeglądarce, jej okno mogło zostać jasne aż do następnego przełączenia okna (zgłoszenie #6).
+
 ## [1.4.2] – 2026-12-15
 
 ### Poprawione

@@ -128,7 +128,11 @@ internal sealed class DimController : IDisposable
 
         switch (eventType)
         {
+            // GetForegroundWindow may still return the previous window here, and no other event follows.
             case Win32.EVENT_SYSTEM_FOREGROUND:
+                Refresh(switching: true, activated: hwnd);
+                break;
+
             case Win32.EVENT_SYSTEM_MINIMIZEEND:
                 Refresh(switching: true);
                 break;
@@ -178,7 +182,7 @@ internal sealed class DimController : IDisposable
         }
     }
 
-    public void Refresh(bool switching = false, bool delayed = false)
+    public void Refresh(bool switching = false, bool delayed = false, IntPtr activated = default)
     {
         if (!_settings.Enabled)
         {
@@ -186,7 +190,7 @@ internal sealed class DimController : IDisposable
             return;
         }
 
-        IntPtr foreground = Win32.GetForegroundWindow();
+        IntPtr foreground = activated != IntPtr.Zero ? activated : Win32.GetForegroundWindow();
         switch (Classify(foreground))
         {
             case TargetKind.Ignore:
